@@ -1,31 +1,34 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Activity, ArrowRight, BarChart3, Filter, HelpCircle, X } from "lucide-react";
+import { Activity, ArrowRight, BarChart3, Filter, GripHorizontal, HelpCircle, X } from "lucide-react";
 
-export const PULSE_TOUR_KEY = "solpulse_tour_seen_v1";
+export const PULSE_TOUR_KEY = "solpulse_tour_seen_v2";
 
 export const PULSE_TOUR_STEPS = [
   {
     targetId: "tour-pulse-controls",
+    placement: "below" as const,
     title: "1. Filter Organic vs. Trending Flows",
     icon: Filter,
     accent: "text-cyan-400",
-    body: "Switch between Trending Pools and Top Volume Pools, or toggle Organic Flow Only (70+) to filter out thin or wash-traded pairs.",
+    body: "Use the highlighted bar above to switch between Trending Pools and Top Volume Pools, or filter by Organic Flow Only (70+).",
   },
   {
     targetId: "tour-pulse-table",
+    placement: "right-outside" as const,
     title: "2. Read 1h Buy Pressure & Turnover",
     icon: Activity,
     accent: "text-emerald-400",
-    body: "Click any Solana pool row to inspect its real-time buyer/seller ratio (Buys vs Sells) and 24h Volume-to-Liquidity turnover.",
+    body: "Click any Solana pool row in the highlighted table on the left to inspect its 1h buyer/seller pressure and 24h Volume-to-Liquidity turnover.",
   },
   {
     targetId: "tour-pulse-detail",
+    placement: "left-outside" as const,
     title: "3. Inspect Candles, Heikin Ashi & Share",
     icon: BarChart3,
     accent: "text-purple-400",
-    body: "Switch between Japanese Candles, Heikin Ashi, and Line charts, check Solana RPC Top-5 Holder %, and copy or share a live Market Brief.",
+    body: "In the highlighted panel on the right, switch between Japanese Candles, Heikin Ashi, and Line charts, view Top-5 Holder %, and Copy or Share a Market Brief.",
   },
 ];
 
@@ -42,7 +45,7 @@ export function PulseGuideButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-medium text-slate-200 transition hover:border-cyan-400/50 hover:text-white"
-      title="Open 3-step analytics walkthrough"
+      title="Open 3-step draggable spotlight guide"
     >
       <HelpCircle className="h-3.5 w-3.5 text-cyan-400" /> Guide
     </button>
@@ -61,6 +64,9 @@ export default function PulseGuideModal({
   onStepChange: (next: number) => void;
 }) {
   const [rect, setRect] = useState<TargetRect | null>(null);
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [dragging, setDragging] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
 
   const measure = useCallback(() => {
     if (!open || typeof window === "undefined") return;
@@ -75,6 +81,7 @@ export default function PulseGuideModal({
 
   useEffect(() => {
     if (!open) return;
+    setDragOffset({ x: 0, y: 0 });
     const t = setTimeout(measure, 80);
     window.addEventListener("resize", measure);
     window.addEventListener("scroll", measure, true);
@@ -85,14 +92,47 @@ export default function PulseGuideModal({
     };
   }, [open, step, measure]);
 
+  useEffect(() => {
+    if (!dragging) return;
+    const onMove = (e: MouseEvent) => {
+      setDragOffset({ x: e.clientX - dragStart.x, y: e.clientY - dragStart.y });
+    };
+    const onUp = () => setDragging(false);
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+  }, [dragging, dragStart]);
+
   if (!open) return null;
 
   const current = PULSE_TOUR_STEPS[step];
   const Icon = current.icon;
-  const tooltipTop = rect ? Math.max(16, Math.min(rect.top + 16, window.innerHeight - 220)) : 120;
-  const tooltipLeft = rect
-    ? Math.max(16, Math.min(rect.left + 20, window.innerWidth - 380))
-    : 24;
+  const cardW = 360;
+  const cardH = 215;
+
+  let baseTop = 120;
+  let baseLeft = 24;
+  if (rect && typeof window !== "undefined") {
+    if (current.placement === "below") {
+      baseTop = Math.min(rect.top + rect.height + 14, window.innerHeight - cardH - 16);
+      baseLeft = Math.max(16, Math.min(rect.left + 12, window.innerWidth - cardW - 16));
+    } else if (current.placement === "right-outside") {
+      const candidateRight = rect.left + rect.width + 18;
+      baseLeft =
+        candidateRight + cardW < window.innerWidth - 16
+          ? candidateRight
+          : Math.max(16, window.innerWidth - cardW - 20);
+      baseTop = Math.max(88, Math.min(rect.top + 20, window.innerHeight - cardH - 16));
+    } else {
+      const candidateLeft = rect.left - cardW - 18;
+      baseLeft =
+        candidateLeft > 16 ? candidateLeft : Math.max(16, rect.left + 12);
+      baseTop = Math.max(88, Math.min(rect.top + 20, window.innerHeight - cardH - 16));
+    }
+  }
 
   return (
     <div className="pointer-events-none fixed inset-0 z-50">
@@ -112,12 +152,22 @@ export default function PulseGuideModal({
       )}
 
       <div
-        className="pointer-events-auto fixed w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-cyan-400/60 bg-[#0b1222] p-4 shadow-2xl transition-all duration-300"
-        style={{ top: tooltipTop, left: tooltipLeft }}
+        className="pointer-events-auto fixed w-[calc(100vw-2rem)] max-w-[360px] rounded-2xl border border-cyan-400/70 bg-[#0b1222] p-4 shadow-2xl"
+        style={{
+          top: baseTop + dragOffset.y,
+          left: baseLeft + dragOffset.x,
+        }}
       >
-        <div className="flex items-center justify-between">
-          <span className="rounded-full border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-300">
-            Step {step + 1} / {PULSE_TOUR_STEPS.length}
+        <div
+          onMouseDown={(e) => {
+            setDragging(true);
+            setDragStart({ x: e.clientX - dragOffset.x, y: e.clientY - dragOffset.y });
+          }}
+          className="flex cursor-move select-none items-center justify-between border-b border-slate-800/80 pb-2"
+          title="Drag to move"
+        >
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-300">
+            <GripHorizontal className="h-3 w-3" /> Step {step + 1} / {PULSE_TOUR_STEPS.length} · Drag
           </span>
           <button
             type="button"
