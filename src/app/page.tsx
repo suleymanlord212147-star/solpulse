@@ -301,7 +301,7 @@ export default function HomePage() {
 
       {/* Header */}
       <header className="border-b border-slate-800/80 bg-[#0a101f]/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+        <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-4 px-4 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-emerald-400 text-slate-950 shadow-lg shadow-cyan-500/20">
               <Activity className="h-6 w-6" />
@@ -346,7 +346,7 @@ export default function HomePage() {
         {/* Ecosystem Benchmark Ticker */}
         {data?.benchmarks && data.benchmarks.length > 0 && (
           <div className="border-t border-slate-800/60 bg-slate-950/60">
-            <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-4 py-2 text-xs">
+            <div className="mx-auto flex max-w-[1680px] flex-wrap items-center gap-4 px-4 py-2 text-xs">
               <span className="font-semibold text-slate-400">Ecosystem Benchmarks (CoinGecko):</span>
               {data.benchmarks.map((b) => (
                 <div key={b.id} className="flex items-center gap-1.5">
@@ -363,7 +363,7 @@ export default function HomePage() {
         )}
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6">
+      <main className="mx-auto max-w-[1680px] space-y-6 px-4 py-6">
         {/* Live Ecosystem KPI Summary */}
         {kpiStats && (
           <div className="animate-fade-up grid gap-4 sm:grid-cols-3">
@@ -832,7 +832,7 @@ export default function HomePage() {
       </main>
 
       <footer className="mt-12 border-t border-slate-800/80 bg-[#0a101f]/70 py-6">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 text-xs text-slate-400 sm:flex-row">
+        <div className="mx-auto flex max-w-[1680px] flex-col items-center justify-between gap-3 px-4 text-xs text-slate-400 sm:flex-row">
           <p>SolPulse — Original Solana DEX microstructure & liquidity flow analytics. Not financial advice.</p>
           <div className="flex flex-wrap items-center gap-4">
             <a
