@@ -204,11 +204,26 @@ export default function HomePage() {
   const kpiStats = useMemo(() => {
     if (filteredPools.length === 0) return null;
     const totalVol24h = filteredPools.reduce((sum, p) => sum + (p.volume24hUsd || 0), 0);
+    const totalLiq = filteredPools.reduce((sum, p) => sum + (p.reserveUsd || 0), 0);
     const topOrganic = [...filteredPools].sort(
       (a, b) => b.intelligence.organicScore - a.intelligence.organicScore
     )[0];
     const topGainer = [...filteredPools].sort((a, b) => b.priceChange24h - a.priceChange24h)[0];
-    return { totalVol24h, topOrganic, topGainer };
+
+    const byDex = new Map<string, number>();
+    for (const p of filteredPools) {
+      byDex.set(p.dex, (byDex.get(p.dex) || 0) + (p.reserveUsd || 0));
+    }
+    const dexShares = [...byDex.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .map(([dex, liq]) => ({
+        dex,
+        liq,
+        pct: totalLiq > 0 ? Math.round((liq / totalLiq) * 100) : 0,
+      }));
+
+    return { totalVol24h, totalLiq, topOrganic, topGainer, dexShares };
   }, [filteredPools]);
 
   function exportPoolsCsv() {
@@ -371,6 +386,33 @@ export default function HomePage() {
               <div className="mt-0.5 text-xs text-slate-400">
                 1h Buy Pressure {kpiStats.topGainer.intelligence.buyPressure1hPct.toFixed(0)}%
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* DEX Liquidity Distribution Bar */}
+        {kpiStats && kpiStats.dexShares.length > 0 && (
+          <div className="glass-panel rounded-2xl border border-slate-800 bg-slate-900/65 p-4 backdrop-blur">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-semibold text-white">DEX Liquidity Share (Live Filtered Pools)</span>
+              <span className="text-slate-400">Total Liquidity: {fmtUsd(kpiStats.totalLiq)}</span>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-4">
+              {kpiStats.dexShares.map((d) => (
+                <div key={d.dex} className="rounded-xl border border-slate-800/80 bg-slate-950/60 p-2.5">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="truncate font-medium text-slate-200">{d.dex}</span>
+                    <span className="font-mono text-cyan-300">{d.pct}%</span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-700"
+                      style={{ width: `${Math.max(4, d.pct)}%` }}
+                    />
+                  </div>
+                  <div className="mt-1 text-[10px] text-slate-400">{fmtUsd(d.liq)}</div>
+                </div>
+              ))}
             </div>
           </div>
         )}
