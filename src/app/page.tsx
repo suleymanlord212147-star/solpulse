@@ -6,6 +6,7 @@ import {
   BarChart3,
   Check,
   Copy,
+  Download,
   ExternalLink,
   Filter,
   RefreshCw,
@@ -200,6 +201,50 @@ export default function HomePage() {
     window.open(`https://x.com/intent/tweet?text=${text}`, "_blank", "noopener,noreferrer");
   }
 
+  const kpiStats = useMemo(() => {
+    if (filteredPools.length === 0) return null;
+    const totalVol24h = filteredPools.reduce((sum, p) => sum + (p.volume24hUsd || 0), 0);
+    const topOrganic = [...filteredPools].sort(
+      (a, b) => b.intelligence.organicScore - a.intelligence.organicScore
+    )[0];
+    const topGainer = [...filteredPools].sort((a, b) => b.priceChange24h - a.priceChange24h)[0];
+    return { totalVol24h, topOrganic, topGainer };
+  }, [filteredPools]);
+
+  function exportPoolsCsv() {
+    if (filteredPools.length === 0 || typeof window === "undefined") return;
+    const header = [
+      "Pool",
+      "DEX",
+      "PriceUSD",
+      "LiquidityUSD",
+      "Volume24hUSD",
+      "Change24hPct",
+      "BuyPressure1hPct",
+      "OrganicScore",
+      "OrganicLabel",
+    ].join(",");
+    const rows = filteredPools.map((p) =>
+      [
+        `"${p.poolName.replace(/"/g, '""')}"`,
+        `"${p.dex}"`,
+        p.priceUsd,
+        p.reserveUsd,
+        p.volume24hUsd,
+        p.priceChange24h,
+        p.intelligence.buyPressure1hPct,
+        p.intelligence.organicScore,
+        `"${p.intelligence.organicLabel}"`,
+      ].join(",")
+    );
+    const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `solpulse-${mode}-pools.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-[#060913] text-slate-100">
       {/* Ambient Cyber Grid & Glow */}
@@ -274,6 +319,62 @@ export default function HomePage() {
       </header>
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6">
+        {/* Live Ecosystem KPI Summary */}
+        {kpiStats && (
+          <div className="animate-fade-up grid gap-4 sm:grid-cols-3">
+            <div className="glass-panel rounded-2xl border border-slate-800 bg-slate-900/70 p-4 backdrop-blur">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                Tracked 24h Pool Volume
+              </div>
+              <div className="mt-1 text-xl font-bold text-white">
+                {fmtUsd(kpiStats.totalVol24h)}
+              </div>
+              <div className="mt-0.5 text-xs text-cyan-300">
+                Across {filteredPools.length} live Solana DEX pools
+              </div>
+            </div>
+
+            <div className="glass-panel rounded-2xl border border-slate-800 bg-slate-900/70 p-4 backdrop-blur">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                Highest Organic Flow
+              </div>
+              <div className="mt-1 flex items-baseline gap-2">
+                <span className="text-xl font-bold text-emerald-300">
+                  {kpiStats.topOrganic.intelligence.organicScore}/100
+                </span>
+                <span className="truncate text-xs text-slate-300">
+                  {kpiStats.topOrganic.poolName}
+                </span>
+              </div>
+              <div className="mt-0.5 text-xs text-slate-400">
+                {kpiStats.topOrganic.dex} · {kpiStats.topOrganic.intelligence.organicLabel}
+              </div>
+            </div>
+
+            <div className="glass-panel rounded-2xl border border-slate-800 bg-slate-900/70 p-4 backdrop-blur">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                Top 24h Mover
+              </div>
+              <div className="mt-1 flex items-baseline gap-2">
+                <span
+                  className={`text-xl font-bold ${
+                    kpiStats.topGainer.priceChange24h >= 0 ? "text-emerald-300" : "text-rose-300"
+                  }`}
+                >
+                  {kpiStats.topGainer.priceChange24h >= 0 ? "+" : ""}
+                  {kpiStats.topGainer.priceChange24h.toFixed(1)}%
+                </span>
+                <span className="truncate text-xs text-slate-300">
+                  {kpiStats.topGainer.poolName}
+                </span>
+              </div>
+              <div className="mt-0.5 text-xs text-slate-400">
+                1h Buy Pressure {kpiStats.topGainer.intelligence.buyPressure1hPct.toFixed(0)}%
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Controls */}
         <div
           id="tour-pulse-controls"
@@ -315,13 +416,23 @@ export default function HomePage() {
             </button>
           </div>
 
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filter by symbol, pair, or DEX..."
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-400 sm:w-64"
-          />
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Filter by symbol, pair, or DEX..."
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-400 sm:w-56"
+            />
+            <button
+              type="button"
+              onClick={exportPoolsCsv}
+              disabled={filteredPools.length === 0}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-cyan-400/50 hover:text-white disabled:opacity-50"
+            >
+              <Download className="h-3.5 w-3.5 text-cyan-300" /> Export CSV
+            </button>
+          </div>
         </div>
 
         {/* Grid: Left Pool Table, Right Deep Microstructure Card */}
