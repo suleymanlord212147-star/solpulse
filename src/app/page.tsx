@@ -450,13 +450,21 @@ export default function HomePage() {
         {/* 2D Liquidity vs Organic Flow Matrix */}
         {filteredPools.length > 0 && (
           <div className="glass-panel rounded-2xl border border-slate-800 bg-slate-900/65 p-4 backdrop-blur">
-            <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-semibold text-white">
                 2D Liquidity vs. Organic Flow Matrix (Click Any Bubble)
               </span>
-              <span className="text-[11px] text-slate-400">
-                Green = Organic (70+) · Amber = Elevated · Red = Wash/Thin
-              </span>
+              <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400" /> Organic (70+)
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-amber-400" /> Elevated
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-rose-400" /> Wash/Thin
+                </span>
+              </div>
             </div>
             <PulseScatterSvg
               pools={filteredPools}
