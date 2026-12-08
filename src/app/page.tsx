@@ -201,9 +201,16 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#060913] text-slate-100">
+    <div className="relative min-h-screen overflow-x-hidden bg-[#060913] text-slate-100">
+      {/* Ambient Cyber Grid & Glow */}
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div className="cyber-grid-bg absolute inset-0 opacity-75" />
+        <div className="animate-float-slow absolute -left-32 -top-28 h-96 w-96 rounded-full bg-cyan-500/12 blur-[120px]" />
+        <div className="animate-float-slow absolute -right-32 top-1/3 h-96 w-96 rounded-full bg-emerald-500/10 blur-[130px]" />
+      </div>
+
       {/* Header */}
-      <header className="border-b border-slate-800/80 bg-[#0a101f]/90 backdrop-blur">
+      <header className="border-b border-slate-800/80 bg-[#0a101f]/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-emerald-400 text-slate-950 shadow-lg shadow-cyan-500/20">
@@ -408,7 +415,7 @@ export default function HomePage() {
           {/* Right Panel: Selected Pool Deep Microstructure & Shareable Brief */}
           <div id="tour-pulse-detail" className="space-y-4 lg:col-span-5">
             {selectedPool ? (
-              <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+              <div className="glass-panel animate-fade-up rounded-2xl border border-slate-800 bg-slate-900/75 p-5 backdrop-blur">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
@@ -419,11 +426,65 @@ export default function HomePage() {
                       {selectedPool.intelligence.insightSummary}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-center">
-                    <div className="text-lg font-bold text-cyan-300">
-                      {selectedPool.intelligence.organicScore}
+                  {/* Animated Organic Score Gauge */}
+                  <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
+                    <svg viewBox="0 0 64 64" className="h-16 w-16 -rotate-90">
+                      <circle
+                        cx="32"
+                        cy="32"
+                        r="26"
+                        fill="none"
+                        stroke="rgba(30,41,59,0.9)"
+                        strokeWidth="5"
+                      />
+                      <circle
+                        cx="32"
+                        cy="32"
+                        r="26"
+                        fill="none"
+                        stroke={
+                          selectedPool.intelligence.organicScore >= 70
+                            ? "#22d3ee"
+                            : selectedPool.intelligence.organicScore >= 45
+                            ? "#fbbf24"
+                            : "#fb7185"
+                        }
+                        strokeWidth="5"
+                        strokeLinecap="round"
+                        strokeDasharray={2 * Math.PI * 26}
+                        strokeDashoffset={
+                          2 *
+                          Math.PI *
+                          26 *
+                          (1 - Math.min(100, Math.max(0, selectedPool.intelligence.organicScore)) / 100)
+                        }
+                        className="transition-all duration-700 ease-out"
+                      />
+                    </svg>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                      <span className="text-base font-bold leading-none text-cyan-300">
+                        {selectedPool.intelligence.organicScore}
+                      </span>
+                      <span className="text-[8px] uppercase tracking-wider text-slate-400">ORGANIC</span>
                     </div>
-                    <div className="text-[10px] text-slate-400">ORGANIC</div>
+                  </div>
+                </div>
+
+                {/* Live 1h Orderflow Pressure Bar */}
+                <div className="mt-3 rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
+                  <div className="mb-1.5 flex items-center justify-between text-[11px]">
+                    <span className="font-medium text-emerald-300">
+                      1h Buys: {selectedPool.buys1h.toLocaleString("en-US")} ({selectedPool.intelligence.buyPressure1hPct.toFixed(0)}%)
+                    </span>
+                    <span className="font-medium text-rose-300">
+                      Sells: {selectedPool.sells1h.toLocaleString("en-US")} ({(100 - selectedPool.intelligence.buyPressure1hPct).toFixed(0)}%)
+                    </span>
+                  </div>
+                  <div className="relative flex h-2 w-full overflow-hidden rounded-full bg-rose-500/40">
+                    <div
+                      className="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-700 ease-out"
+                      style={{ width: `${Math.min(100, Math.max(0, selectedPool.intelligence.buyPressure1hPct))}%` }}
+                    />
                   </div>
                 </div>
 
