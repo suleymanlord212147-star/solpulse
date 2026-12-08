@@ -83,3 +83,12 @@ npm run build && npm run start
 
 - Market & benchmark data: [Powered by CoinGecko API](https://www.coingecko.com/en/api)
 - On-chain DEX pool & OHLCV data: [On-chain data provided by GeckoTerminal](https://www.geckoterminal.com)
+
+
+---
+
+## Latest Suite Upgrades (CoinGecko × Solana Intelligence Suite)
+- **2D Liquidity vs. Organic Flow Matrix:** Interactive SVG scatter/bubble plot mapping pool liquidity (log scale) against Organic Flow Scores (`0–100`), with clickable pool selection.
+- **DEX Liquidity Market Share & Live KPI Cards:** Real-time market share breakdown across Raydium, Orca, PumpSwap, and Meteora, plus live 24h volume, top organic pool, and top mover KPIs.
+- **Animated Orderflow Pressure & 3-Tweet Media Thread Generator:** Live 1h Buy/Sell orderflow balance bar, one-click `.csv` export of filtered pools, and automated 3-tweet data analysis thread generation.
+- **Cross-App Suite Links:** Deep links directly from any selected pool into [SolGuard](https://solguard-five.vercel.app/) (mint-preloaded) and [GeckoScout AI](https://geckoscout.vercel.app/).

@@ -793,6 +793,26 @@ export default function HomePage() {
                   {copiedThread ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                   {copiedThread ? "Copied 3-Tweet Media Thread!" : "Generate & Copy 3-Tweet Media Thread"}
                 </button>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  <a
+                    href={`https://solguard-five.vercel.app/?tab=token&mint=${encodeURIComponent(
+                      selectedPool.baseMint
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 py-1.5 text-[11px] font-medium text-emerald-300 transition hover:bg-emerald-500/20"
+                  >
+                    Audit in SolGuard <ExternalLink className="h-3 w-3" />
+                  </a>
+                  <a
+                    href="https://geckoscout.vercel.app/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-violet-500/30 bg-violet-500/10 py-1.5 text-[11px] font-medium text-violet-300 transition hover:bg-violet-500/20"
+                  >
+                    Ask GeckoScout AI <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
               </div>
             ) : (
               <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-sm text-slate-400">
