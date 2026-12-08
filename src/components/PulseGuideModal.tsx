@@ -9,10 +9,10 @@ export const PULSE_TOUR_STEPS = [
   {
     targetId: "tour-pulse-controls",
     placement: "below" as const,
-    title: "1. Filter Organic vs. Trending Flows",
+    title: "1. Filter Flows, DEX Shares & Export CSV",
     icon: Filter,
     accent: "text-cyan-400",
-    body: "Use the highlighted bar above to switch between Trending Pools and Top Volume Pools, or filter by Organic Flow Only (70+).",
+    body: "Switch between Trending and Top Volume Pools, toggle Organic Flow Only (70+), inspect live KPIs, DEX Liquidity Share, the 2D Scatter Matrix, or click Export CSV.",
   },
   {
     targetId: "tour-pulse-table",
@@ -20,15 +20,15 @@ export const PULSE_TOUR_STEPS = [
     title: "2. Read 1h Buy Pressure & Turnover",
     icon: Activity,
     accent: "text-emerald-400",
-    body: "Click any Solana pool row in the highlighted table on the left to inspect its 1h buyer/seller pressure and 24h Volume-to-Liquidity turnover.",
+    body: "Click any Solana pool row (or any bubble in the 2D Matrix above) to inspect 1h buyer/seller pressure, 24h Volume-to-Liquidity turnover, and Organic Flow Score.",
   },
   {
     targetId: "tour-pulse-detail",
     placement: "left-outside" as const,
-    title: "3. Inspect Candles, Heikin Ashi & Share",
+    title: "3. Charts, 3-Tweet Media Thread & Cross-App Audit",
     icon: BarChart3,
     accent: "text-purple-400",
-    body: "In the highlighted panel on the right, switch between Japanese Candles, Heikin Ashi, and Line charts, view Top-5 Holder %, and Copy or Share a Market Brief.",
+    body: "Inspect the Organic Gauge, 1h Orderflow Bar, Candles/Heikin Ashi charts, Top-5 Holder %, generate a 3-Tweet Media Thread, or jump straight to Audit in SolGuard / GeckoScout AI.",
   },
 ];
 
