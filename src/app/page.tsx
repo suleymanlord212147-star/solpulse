@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import PoolChart, { type CandlePoint, type ChartMode } from "@/components/PoolChart";
 import PulseGuideModal, { PULSE_TOUR_KEY, PulseGuideButton } from "@/components/PulseGuideModal";
+import PulseScatterSvg from "@/components/PulseScatterSvg";
 
 interface PoolRow {
   poolAddress: string;
@@ -193,6 +194,35 @@ export default function HomePage() {
     navigator.clipboard.writeText(buildShareBrief(selectedPool));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  }
+
+  const [copiedThread, setCopiedThread] = useState(false);
+
+  function copyMediaThread() {
+    if (!selectedPool) return;
+    const conc =
+      detail?.concentration?.top5HolderPct !== null &&
+      detail?.concentration?.top5HolderPct !== undefined
+        ? `${detail.concentration.top5HolderPct.toFixed(1)}% Top-5 holder share`
+        : "live Solana RPC checked";
+    const thread = [
+      `1/3 🔬 Solana DEX Microstructure Alert: ${selectedPool.poolName} on ${selectedPool.dex}`,
+      `Organic Flow Score: ${selectedPool.intelligence.organicScore}/100 (${selectedPool.intelligence.organicLabel})`,
+      `Price: $${selectedPool.priceUsd < 0.01 ? selectedPool.priceUsd.toFixed(6) : selectedPool.priceUsd.toFixed(4)} (${selectedPool.priceChange24h >= 0 ? "+" : ""}${selectedPool.priceChange24h.toFixed(1)}% 24h)`,
+      ``,
+      `2/3 📊 Order Flow & Liquidity Depth`,
+      `• 1h Buy Pressure: ${selectedPool.intelligence.buyPressure1hPct.toFixed(0)}% (${selectedPool.buys1h} buys vs ${selectedPool.sells1h} sells)`,
+      `• Pool Liquidity: ${fmtUsd(selectedPool.reserveUsd)} | 24h Vol: ${fmtUsd(selectedPool.volume24hUsd)}`,
+      `• Turnover Ratio: ${selectedPool.intelligence.turnoverRatio24h}x`,
+      ``,
+      `3/3 🛡️ On-Chain Verification & Verdict`,
+      `• Solana RPC Concentration: ${conc}`,
+      `• Signal: ${selectedPool.intelligence.momentumSignal}`,
+      `Analyzed live via SolPulse · Powered by CoinGecko API & GeckoTerminal`,
+    ].join("\n");
+    navigator.clipboard.writeText(thread);
+    setCopiedThread(true);
+    setTimeout(() => setCopiedThread(false), 2500);
   }
 
   function shareOnX() {
@@ -414,6 +444,28 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* 2D Liquidity vs Organic Flow Matrix */}
+        {filteredPools.length > 0 && (
+          <div className="glass-panel rounded-2xl border border-slate-800 bg-slate-900/65 p-4 backdrop-blur">
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-semibold text-white">
+                2D Liquidity vs. Organic Flow Matrix (Click Any Bubble)
+              </span>
+              <span className="text-[11px] text-slate-400">
+                Green = Organic (70+) · Amber = Elevated · Red = Wash/Thin
+              </span>
+            </div>
+            <PulseScatterSvg
+              pools={filteredPools}
+              selectedAddress={selectedPool?.poolAddress || null}
+              onSelect={(addr) => {
+                const found = filteredPools.find((p) => p.poolAddress === addr);
+                if (found) setSelectedPool(found);
+              }}
+            />
           </div>
         )}
 
@@ -733,6 +785,14 @@ export default function HomePage() {
                     Pool <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 </div>
+                <button
+                  type="button"
+                  onClick={copyMediaThread}
+                  className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
+                >
+                  {copiedThread ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedThread ? "Copied 3-Tweet Media Thread!" : "Generate & Copy 3-Tweet Media Thread"}
+                </button>
               </div>
             ) : (
               <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-sm text-slate-400">
